@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>自助默書發音工具</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: #F3F8F2;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #5C8D89;
+        }
+        .container {
+            background-color: #FFFFFF;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            margin-bottom: 20px;
+        }
+        textarea {
+            width: 100%;
+            height: 130px;
+            border: 2px solid #B5EAD7;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 16px;
+            resize: vertical;
+            box-sizing: border-box;
+            margin-top: 10px;
+        }
+        button {
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 10px;
+            touch-action: manipulation;
+        }
+        .btn-generate {
+            width: 100%;
+            background-color: #C7CEEA;
+            font-weight: bold;
+            font-size: 18px;
+            padding: 15px;
+            color: #333;
+        }
+        .btn-generate:active {
+            background-color: #B5C0D0;
+        }
+        .btn-restart {
+            background-color: #FFB7B2;
+            margin-top: 30px;
+        }
+        .notice {
+            display: none;
+            padding: 12px 15px;
+            margin-bottom: 16px;
+            border-radius: 10px;
+            font-size: 15px;
+            line-height: 1.5;
+            background-color: #FFF3CD;
+            color: #7A5C00;
+            border: 1px solid #FFE69C;
+        }
+        .notice.visible {
+            display: block;
+        }
+        .word-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            background-color: #E2F0CB;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            gap: 12px;
+        }
+        .play-btn {
+            background-color: #6EB5FF;
+            border-radius: 50%;
+            min-width: 50px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            padding: 0;
+            margin-top: 0;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+            flex-shrink: 0;
+        }
+        .play-btn.speaking {
+            background-color: #4CAF50;
+        }
+        .play-btn:disabled {
+            background-color: #B8C7D9;
+            cursor: not-allowed;
+        }
+        .input-box {
+            flex: 1 1 180px;
+            min-width: 0;
+            padding: 12px;
+            font-size: 18px;
+            border: 2px solid #FFF;
+            border-radius: 8px;
+            outline: none;
+        }
+        .input-box:focus {
+            border-color: #6EB5FF;
+        }
+        .status {
+            font-size: 24px;
+            font-weight: bold;
+            min-width: 35px;
+            text-align: center;
+        }
+        .correct { color: #4CAF50; }
+        .wrong { color: #F44336; }
+        .reveal-btn {
+            background-color: #FFDAC1;
+            color: #555;
+            margin-top: 0;
+            font-weight: bold;
+        }
+        .correct-word {
+            font-size: 20px;
+            font-weight: bold;
+            color: #D63031;
+            display: none;
+            letter-spacing: 1px;
+            word-break: break-word;
+        }
+        .script-status {
+            text-align: center;
+            font-size: 13px;
+            color: #666;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>📝 中學英文自助默書工具</h1>
+
+<div id="speechNotice" class="notice" role="status" aria-live="polite"></div>
+
+<div id="setupArea" class="container">
+    <label for="wordList" style="font-weight: bold; font-size: 18px; color: #4a4a4a;">請貼上英文生字與中文解釋（每行一個）：</label>
+    <textarea id="wordList">environment, 環境
+sustainable, 永續的
+development, 發展</textarea>
+    <button type="button" id="generateBtn" class="btn-generate" onclick="window.generateDictation && window.generateDictation()">準備好，開始默書！</button>
+</div>
+
+<div id="dictationArea" class="container" style="display: none;">
+    <h2 style="color: #5C8D89; text-align: center; margin-bottom: 20px;">聆聽發音並在框內拼寫</h2>
+    <div id="wordContainer"></div>
+    <button type="button" id="restartBtn" class="btn-generate btn-restart" onclick="window.restartDictation && window.restartDictation()">🔄 重新開始 (輸入新字)</button>
+</div>
+
+<div id="scriptStatus" class="script-status">⚠️ 程式尚未載入（請確認瀏覽器未停用 JavaScript）</div>
+
+<script>
+(function () {
+    var isSpeechSupported =
+        typeof window !== "undefined" &&
+        "speechSynthesis" in window &&
+        typeof window.SpeechSynthesisUtterance === "function";
+
+    var availableVoices = [];
+    var activeUtterance = null;
+    var activeButton = null;
+    var playbackToken = 0;
+    var failedVoiceKeys = {};
+
+    function updateStatusBadge() {
+        var el = document.getElementById("scriptStatus");
+        if (!el) return;
+        if (!isSpeechSupported) {
+            el.textContent = "⚠️ 程式已載入，但此瀏覽器不支援語音朗讀";
+            return;
+        }
+        var enCount = 0;
+        for (var i = 0; i < availableVoices.length; i++) {
+            if (isEnglishVoice(availableVoices[i])) enCount++;
+        }
+        el.textContent = "✅ 程式已就緒（偵測到 " + enCount + " 個英語語音）";
+    }
+
+    function showNotice(message) {
+        var notice = document.getElementById("speechNotice");
+        if (!notice) return;
+        if (!message) {
+            notice.textContent = "";
+            notice.className = "notice";
+            return;
+        }
+        notice.textContent = message;
+        notice.className = "notice visible";
+    }
+
+    function resetActiveButton() {
+        if (activeButton) {
+            activeButton.textContent = "🔊";
+            activeButton.className = "play-btn";
+            activeButton = null;
+        }
+    }
+
+    function getVoiceKey(voice) {
+        return (voice.voiceURI || "") + "|" + (voice.name || "") + "|" + (voice.lang || "");
+    }
+
+    function isEnglishVoice(voice) {
+        if (!voice || typeof voice.lang !== "string") return false;
+        var lang = voice.lang.trim().toLowerCase();
+        return lang === "en" || lang.indexOf("en-") === 0 || lang.indexOf("en_") === 0;
+    }
+
+    function isUsEnglish(voice) {
+        if (!voice || typeof voice.lang !== "string") return false;
+        var lang = voice.lang.trim().toLowerCase();
+        return lang === "en-us" || lang === "en_us";
+    }
+
+    function getVoiceTier(voice) {
+        var label = ((voice.name || "") + " " + (voice.voiceURI || "")).toLowerCase();
+        if (label.indexOf("google") !== -1) return 1;
+        if (label.indexOf("enhanced") !== -1 || label.indexOf("premium") !== -1 || label.indexOf("natural") !== -1) return 2;
+        if (voice.default) return 3;
+        return 4;
+    }
+
+    function loadVoices() {
+        if (!isSpeechSupported) {
+            updateStatusBadge();
+            return;
+        }
+        try {
+            var voices = window.speechSynthesis.getVoices();
+            if (Array.isArray(voices)) {
+                availableVoices = voices;
+            }
+        } catch (e) {
+            availableVoices = [];
+        }
+        updateStatusBadge();
+    }
+
+    function selectEnglishVoice() {
+        if (availableVoices.length === 0) {
+            loadVoices();
+        }
+        if (availableVoices.length === 0) {
+            return null;
+        }
+
+        var candidates = [];
+        for (var i = 0; i < availableVoices.length; i++) {
+            var v = availableVoices[i];
+            if (isEnglishVoice(v) && !failedVoiceKeys[getVoiceKey(v)]) {
+                candidates.push({ voice: v, index: i, tier: getVoiceTier(v) });
+            }
+        }
+
+        candidates.sort(function (a, b) {
+            if (a.tier !== b.tier) return a.tier - b.tier;
+            var aDef = a.voice.default ? 0 : 1;
+            var bDef = b.voice.default ? 0 : 1;
+            if (aDef !== bDef) return aDef - bDef;
+            var aUs = isUsEnglish(a.voice) ? 0 : 1;
+            var bUs = isUsEnglish(b.voice) ? 0 : 1;
+            if (aUs !== bUs) return aUs - bUs;
+            return a.index - b.index;
+        });
+
+        return candidates.length > 0 ? candidates[0].voice : null;
+    }
+
+    function stopSpeech() {
+        playbackToken += 1;
+        activeUtterance = null;
+        resetActiveButton();
+        if (!isSpeechSupported) return;
+        try {
+            window.speechSynthesis.cancel();
+        } catch (e) {}
+    }
+
+    function speak(rawText, triggerBtn) {
+        if (!isSpeechSupported) {
+            showNotice("您的瀏覽器不支援語音朗讀功能，請改用 Chrome 或 Safari。");
+            return;
+        }
+
+        var text = typeof rawText === "string" ? rawText.trim() : "";
+        if (!text) {
+            showNotice("沒有可朗讀的英文內容。");
+            return;
+        }
+
+        var currentToken = ++playbackToken;
+        activeUtterance = null;
+        resetActiveButton();
+
+        if (triggerBtn) {
+            activeButton = triggerBtn;
+            activeButton.textContent = "🔉";
+            activeButton.className = "play-btn speaking";
+        }
+
+        try {
+            window.speechSynthesis.cancel();
+            if (window.speechSynthesis.paused) {
+                window.speechSynthesis.resume();
+            }
+        } catch (e) {}
+
+        var selectedVoice = selectEnglishVoice();
+        var utterance = new window.SpeechSynthesisUtterance(text);
+        utterance.rate = 1;
+        utterance.pitch = 1;
+
+        if (selectedVoice) {
+            utterance.voice = selectedVoice;
+            utterance.lang = selectedVoice.lang || "en-US";
+        } else {
+            utterance.lang = "en-US";
+        }
+
+        utterance.onstart = function () {
+            if (currentToken !== playbackToken) return;
+            showNotice("");
+        };
+
+        utterance.onend = function () {
+            if (currentToken !== playbackToken) return;
+            activeUtterance = null;
+            resetActiveButton();
+        };
+
+        utterance.onerror = function (event) {
+            if (currentToken !== playbackToken) return;
+            activeUtterance = null;
+            resetActiveButton();
+
+            var errType = event && event.error ? String(event.error).toLowerCase() : "";
+            if (errType === "canceled" || errType === "interrupted") {
+                return;
+            }
+
+            if (selectedVoice) {
+                failedVoiceKeys[getVoiceKey(selectedVoice)] = true;
+                showNotice("目前語音播放失敗，請再按一次發音鍵以嘗試下一個可用語音。");
+            } else {
+                showNotice("無法播放語音，請確認裝置未開啟靜音模式並檢查音量。");
+            }
+        };
+
+        activeUtterance = utterance;
+
+        try {
+            window.speechSynthesis.speak(utterance);
+        } catch (e) {
+            if (currentToken !== playbackToken) return;
+            activeUtterance = null;
+            resetActiveButton();
+            if (selectedVoice) {
+                failedVoiceKeys[getVoiceKey(selectedVoice)] = true;
+                showNotice("目前語音啟動失敗，請再按一次發音鍵以嘗試下一個可用語音。");
+            } else {
+                showNotice("無法啟動語音朗讀功能。");
+            }
+        }
+    }
+
+    function generateDictation() {
+        stopSpeech();
+        var wordListEl = document.getElementById("wordList");
+        var raw = wordListEl ? wordListEl.value : "";
+        var rawLines = raw.split(/\r?\n/);
+        var parsedEntries = [];
+
+        for (var i = 0; i < rawLines.length; i++) {
+            var line = rawLines[i].trim();
+            if (!line) continue;
+
+            var word = line;
+            var meaning = "";
+            var parts = line.split(/[,，=—-]/);
+
+            if (parts.length > 1) {
+                word = parts[0].trim();
+                meaning = parts.slice(1).join(" ").trim();
+            } else {
+                var hanziMatch = line.match(/[\u4e00-\u9fa5(（]/);
+                if (hanziMatch) {
+                    word = line.substring(0, hanziMatch.index).trim();
+                    meaning = line.substring(hanziMatch.index).trim();
+                }
+            }
+
+            if (word.length > 0) {
+                parsedEntries.push({ word: word, meaning: meaning });
+            }
+        }
+
+        if (parsedEntries.length === 0) {
+            showNotice("請先輸入至少一個英文生字！");
+            return;
+        }
+
+        if (isSpeechSupported) {
+            showNotice("");
+        }
+
+        var container = document.getElementById("wordContainer");
+        container.innerHTML = "";
+
+        for (var j = 0; j < parsedEntries.length; j++) {
+            (function (entry) {
+                var word = entry.word;
+                var meaning = entry.meaning;
+
+                var row = document.createElement("div");
+                row.className = "word-row";
+
+                var playBtn = document.createElement("button");
+                playBtn.type = "button";
+                playBtn.className = "play-btn";
+                playBtn.textContent = "🔊";
+                playBtn.title = "聆聽發音";
+                if (!isSpeechSupported) {
+                    playBtn.disabled = true;
+                }
+                playBtn.onclick = function () {
+                    speak(word, playBtn);
+                };
+
+                var input = document.createElement("input");
+                input.type = "text";
+                input.className = "input-box";
+                input.placeholder = "請輸入聽到的生字...";
+                input.autocomplete = "off";
+                input.autocapitalize = "none";
+                input.spellcheck = false;
+                input.setAttribute("autocorrect", "off");
+
+                var status = document.createElement("div");
+                status.className = "status";
+
+                input.oninput = function () {
+                    if (input.value.trim().toLowerCase() === word.toLowerCase()) {
+                        status.textContent = "✔️";
+                        status.className = "status correct";
+                        input.style.backgroundColor = "#d4edda";
+                        input.disabled = true;
+                    } else if (input.value.length > 0) {
+                        status.textContent = "❌";
+                        status.className = "status wrong";
+                        input.style.backgroundColor = "#f8d7da";
+                    } else {
+                        status.textContent = "";
+                        status.className = "status";
+                        input.style.backgroundColor = "white";
+                    }
+                };
+
+                var revealBtn = document.createElement("button");
+                revealBtn.type = "button";
+                revealBtn.className = "reveal-btn";
+                revealBtn.textContent = "看答案";
+
+                var correctLabel = document.createElement("span");
+                correctLabel.className = "correct-word";
+                correctLabel.textContent = meaning !== "" ? (word + " (" + meaning + ")") : word;
+
+                revealBtn.onclick = function () {
+                    correctLabel.style.display = "inline";
+                    revealBtn.style.display = "none";
+                    input.value = word;
+                    input.disabled = true;
+                    status.textContent = "⚠️";
+                    status.className = "status";
+                };
+
+                row.appendChild(playBtn);
+                row.appendChild(input);
+                row.appendChild(status);
+                row.appendChild(revealBtn);
+                row.appendChild(correctLabel);
+                container.appendChild(row);
+            })(parsedEntries[j]);
+        }
+
+        document.getElementById("setupArea").style.display = "none";
+        document.getElementById("dictationArea").style.display = "block";
+    }
+
+    function restartDictation() {
+        stopSpeech();
+        document.getElementById("wordContainer").innerHTML = "";
+        document.getElementById("dictationArea").style.display = "none";
+        document.getElementById("setupArea").style.display = "block";
+        if (isSpeechSupported) {
+            showNotice("");
+        }
+    }
+
+    window.generateDictation = generateDictation;
+    window.restartDictation = restartDictation;
+
+    loadVoices();
+    if (isSpeechSupported) {
+        if (typeof window.speechSynthesis.addEventListener === "function") {
+            window.speechSynthesis.addEventListener("voiceschanged", loadVoices);
+        } else {
+            window.speechSynthesis.onvoiceschanged = loadVoices;
+        }
+        window.addEventListener("pagehide", stopSpeech);
+        window.addEventListener("beforeunload", stopSpeech);
+        document.addEventListener("visibilitychange", function () {
+            if (document.visibilityState === "hidden") {
+                stopSpeech();
+            }
+        });
+    } else {
+        showNotice("您的瀏覽器不支援語音朗讀功能，您仍可檢視題目與核對拼寫。");
+    }
+})();
+</script>
+
+</body>
+</html>
