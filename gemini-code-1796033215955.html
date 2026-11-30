@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>自助默書發音工具</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #F3F8F2;
+            color: #333;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+            color: #5C8D89;
+        }
+        .container {
+            background-color: #FFFFFF;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        textarea {
+            width: 100%;
+            height: 120px;
+            border: 2px solid #B5EAD7;
+            border-radius: 10px;
+            padding: 15px;
+            font-size: 16px;
+            resize: vertical;
+            box-sizing: border-box;
+            margin-top: 10px;
+        }
+        button {
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+            touch-action: manipulation;
+        }
+        .btn-generate {
+            width: 100%;
+            background-color: #C7CEEA;
+            font-weight: bold;
+            font-size: 18px;
+            padding: 15px;
+            color: #333;
+        }
+        .btn-generate:hover {
+            background-color: #B5C0D0;
+        }
+        .btn-restart {
+            background-color: #FFB7B2;
+            margin-top: 30px;
+        }
+        .btn-restart:hover {
+            background-color: #E29E99;
+        }
+        .speech-notice {
+            display: none;
+            padding: 12px 15px;
+            margin-bottom: 16px;
+            border-radius: 10px;
+            font-size: 15px;
+            line-height: 1.4;
+        }
+        .speech-notice.visible {
+            display: block;
+        }
+        .speech-notice.warning {
+            background-color: #FFF3CD;
+            color: #7A5C00;
+            border: 1px solid #FFE69C;
+        }
+        .speech-notice.error {
+            background-color: #F8D7DA;
+            color: #842029;
+            border: 1px solid #F5C2C7;
+        }
+        .word-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            background-color: #E2F0CB;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            gap: 12px;
+        }
+        .play-btn {
+            background-color: #6EB5FF;
+            border-radius: 50%;
+            min-width: 50px;
+            height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            padding: 0;
+            margin-top: 0;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            flex-shrink: 0;
+        }
+        .play-btn:hover {
+            background-color: #5C9CE6;
+        }
+        .play-btn:disabled {
+            background-color: #B8C7D9;
+            cursor: not-allowed;
+        }
+        .input-box {
+            flex: 1 1 180px;
+            min-width: 0;
+            padding: 12px;
+            font-size: 18px;
+            border: 2px solid #FFF;
+            border-radius: 8px;
+            outline: none;
+        }
+        .input-box:focus {
+            border-color: #6EB5FF;
+        }
+        .status {
+            font-size: 24px;
+            font-weight: bold;
+            min-width: 35px;
+            text-align: center;
+        }
+        .correct { color: #4CAF50; }
+        .wrong { color: #F44336; }
+        .reveal-btn {
+            background-color: #FFDAC1;
+            color: #555;
+            margin-top: 0;
+            font-weight: bold;
+        }
+        .reveal-btn:hover {
+            background-color: #FFB385;
+        }
+        .correct-word {
+            font-size: 20px;
+            font-weight: bold;
+            color: #D63031;
+            display: none;
+            letter-spacing: 1px;
+            word-break: break-word;
+        }
+    </style>
+</head>
+<body>
+
+<h1>📝 中學英文自助默書工具</h1>
+
+<div id="speechNotice" class="speech-notice" role="status" aria-live="polite"></div>
+
+<div id="setupArea" class="container">
+    <label for="wordList" style="font-weight: bold; font-size: 18px; color: #4a4a4a;">請貼上英文生字與中文解釋（每行一個）：</label>
+    <textarea id="wordList" placeholder="例如：&#10;environment, 環境&#10;sustainable, 永續的&#10;development, 發展"></textarea>
+    <button type="button" id="generateBtn" class="btn-generate">準備好，開始默書！</button>
+</div>
+
+<div id="dictationArea" class="container" style="display: none;">
+    <h2 style="color: #5C8D89; text-align: center; margin-bottom: 20px;">聆聽發音並在框內拼寫</h2>
+    <div id="wordContainer"></div>
+
+    <button type="button" id="restartBtn" class="btn-generate btn-restart">🔄 重新開始 (輸入新字)</button>
+</div>
+
+<script>
+    const isSpeechSupported =
+        typeof window !== 'undefined' &&
+        'speechSynthesis' in window &&
+        typeof window.SpeechSynthesisUtterance === 'function';
+
+    const NOVELTY_VOICE_RE = /\b(albert|bad news|bahh|bells|boing|bubbles|cellos|good news|jester|organ|superstar|trinoids|whisper|wobble|zarvox)\b/i;
+
+    let availableVoices = [];
+    let activeUtterance = null;
+    let playbackToken = 0;
+    const failedVoiceKeys = new Set();
+
+    function showNotice(message, type) {
+        const notice = document.getElementById('speechNotice');
+        if (!notice) return;
+        if (!message) {
+            notice.textContent = '';
+            notice.className = 'speech-notice';
+            return;
+        }
+        notice.textContent = message;
+        notice.className = 'speech-notice visible ' + (type || 'warning');
+    }
+
+    function getVoiceKey(voice) {
+        return (voice.voiceURI || '') + '|' + (voice.name || '') + '|' + (voice.lang || '');
+    }
+
+    function isEnglishVoice(voice) {
+        return Boolean(voice && typeof voice.lang === 'string' && /^en([-_]|$)/i.test(voice.lang.trim()));
+    }
+
+    function isUsEnglish(voice) {
+        return Boolean(voice && typeof voice.lang === 'string' && /^en[-_]us$/i.test(voice.lang.trim()));
+    }
+
+    function isGoogleVoice(voice) {
+        const label = (voice.name || '') + ' ' + (voice.voiceURI || '');
+        return /\bgoogle\b/i.test(label);
+    }
+
+    function isEnhancedVoice(voice) {
+        const label = (voice.name || '') + ' ' + (voice.voiceURI || '');
+        return /(?:^|[\s
