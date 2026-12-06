@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🍬 學生英文串字與默書好幫手</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Nunito & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-pastel: #FFF9FB;
+      --macaron-pink: #FFD6E0;
+      --macaron-pink-dark: #F4A6BA;
+      --macaron-mint: #C1F0DC;
+      --macaron-mint-dark: #8AD7B8;
+      --macaron-blue: #C7E8FF;
+      --macaron-blue-dark: #8BC9F5;
+      --macaron-yellow: #FFF3B0;
+      --macaron-yellow-dark: #E8D575;
+      --macaron-lavender: #E5D4FF;
+      --macaron-lavender-dark: #C3A3F5;
+      --text-main: #4A3E4D;
+      --text-soft: #7D6E83;
+    }
+
+    body {
+      font-family: 'Nunito', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-pastel);
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(255, 214, 224, 0.45) 0%, transparent 32%),
+        radial-gradient(circle at 88% 18%, rgba(199, 232, 255, 0.45) 0%, transparent 34%),
+        radial-gradient(circle at 20% 85%, rgba(193, 240, 220, 0.45) 0%, transparent 35%),
+        radial-gradient(circle at 85% 82%, rgba(229, 212, 255, 0.45) 0%, transparent 35%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Macaron Card */
+    .macaron-card {
+      background: #FFFFFF;
+      border-radius: 26px;
+      border: 2.5px solid #F7E8EE;
+      box-shadow: 0 10px 28px rgba(186, 148, 168, 0.12);
+    }
+
+    /* Tactile Macaron Pill Buttons */
+    .btn-macaron {
+      border-radius: 9999px;
+      font-weight: 800;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      user-select: none;
+      cursor: pointer;
+    }
+    .btn-macaron:active {
+      transform: translateY(3px);
+    }
+    .btn-macaron:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-pink {
+      background: linear-gradient(180deg, #FFE0E8 0%, #FFD0DC 100%);
+      color: #6B2D42;
+      border: 2px solid #F7B4C6;
+      box-shadow: 0 5px 0 #F2A2B8;
+    }
+    .btn-pink:hover:not(:disabled) { filter: brightness(1.03); }
+    .btn-pink:active:not(:disabled) { box-shadow: 0 2px 0 #F2A2B8; }
+
+    .btn-mint {
+      background: linear-gradient(180deg, #D3F7E7 0%, #BCECD7 100%);
+      color: #1F5B44;
+      border: 2px solid #96DFC0;
+      box-shadow: 0 5px 0 #82CFAF;
+    }
+    .btn-mint:hover:not(:disabled) { filter: brightness(1.03); }
+    .btn-mint:active:not(:disabled) { box-shadow: 0 2px 0 #82CFAF; }
+
+    .btn-blue {
+      background: linear-gradient(180deg, #D8EEFF 0%, #C2E5FF 100%);
+      color: #1E4E75;
+      border: 2px solid #99CFF8;
+      box-shadow: 0 5px 0 #82C0F0;
+    }
+    .btn-blue:hover:not(:disabled) { filter: brightness(1.03); }
+    .btn-blue:active:not(:disabled) { box-shadow: 0 2px 0 #82C0F0; }
+
+    .btn-yellow {
+      background: linear-gradient(180deg, #FFF7C7 0%, #FFF0A3 100%);
+      color: #6B5314;
+      border: 2px solid #EDDA7A;
+      box-shadow: 0 5px 0 #E0CA5E;
+    }
+    .btn-yellow:hover:not(:disabled) { filter: brightness(1.03); }
+    .btn-yellow:active:not(:disabled) { box-shadow: 0 2px 0 #E0CA5E; }
+
+    .btn-lavender {
+      background: linear-gradient(180deg, #EFE4FF 0%, #E1CEFF 100%);
+      color: #4A2D78;
+      border: 2px solid #CBB0F7;
+      box-shadow: 0 5px 0 #B998EE;
+    }
+    .btn-lavender:hover:not(:disabled) { filter: brightness(1.03); }
+    .btn-lavender:active:not(:disabled) { box-shadow: 0 2px 0 #B998EE; }
+
+    .btn-soft {
+      background: #FFF9FB;
+      color: #6E5D75;
+      border: 2px solid #EADCE4;
+      box-shadow: 0 4px 0 #E2D0DB;
+    }
+    .btn-soft:hover:not(:disabled) { background: #FFF2F7; }
+    .btn-soft:active:not(:disabled) { box-shadow: 0 1px 0 #E2D0DB; }
+
+    /* Rainbow Macaron Progress Bar */
+    .macaron-rainbow {
+      background: linear-gradient(90deg, #FFB8CA 0%, #FFE48F 28%, #9CE7C6 56%, #9FD6FF 80%, #D3B8FF 100%);
+    }
+
+    /* Pulse animation when speaking */
+    @keyframes softPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 6px 0 #82C0F0, 0 0 0 0 rgba(139, 201, 245, 0.55);
+      }
+      50% {
+        transform: scale(1.03);
+        box-shadow: 0 6px 0 #82C0F0, 0 0 0 16px rgba(139, 201, 245, 0);
+      }
+    }
+    .speaking-pulse {
+      animation: softPulse 1.3s infinite ease-in-out;
+    }
+
+    /* Custom Range Slider */
+    input[type="range"].macaron-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 12px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #FFD6E0, #FFF3B0, #C1F0DC, #C7E8FF);
+      outline: none;
+      border: 1.5px solid #EBDCE4;
+    }
+    input[type="range"].macaron-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 3px solid #F2A2B8;
+      box-shadow: 0 2px 6px rgba(130, 80, 100, 0.25);
+      cursor: pointer;
+    }
+    input[type="range"].macaron-slider::-moz-range-thumb {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      border: 3px solid #F2A2B8;
+      box-shadow: 0 2px 6px rgba(130, 80, 100, 0.25);
+      cursor: pointer;
+    }
+
+    /* Confetti animation */
+    @keyframes confettiFall {
+      0% {
+        transform: translateY(-20px) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(340px) rotate(520deg);
+        opacity: 0;
+      }
+    }
+    .confetti-piece {
+      position: absolute;
+      top: -15px;
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      animation: confettiFall 3.2s linear infinite;
+      pointer-events: none;
+    }
+
+    /* Sparkle pop */
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.28s ease-out forwards;
+    }
+
+    /* Question Nav Pill */
+    .q-nav-pill {
+      min-width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 9999px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-pink-200 selection:text-pink-900">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
+
+  <!-- Custom Confirm Modal (No browser alert/confirm) -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/30 backdrop-blur-xs p-4">
+    <div class="macaron-card p-6 max-w-sm w-full text-center animate-pop">
+      <div class="text-4xl mb-2">🍬</div>
+      <h3 id="confirm-title" class="text-xl font-black text-[#4A3E4D] mb-2">確認操作</h3>
+      <p id="confirm-message" class="text-[#7D6E83] text-sm mb-6">確定要執行這個動作嗎？</p>
+      <div class="flex gap-3 justify-center">
+        <button id="confirm-cancel-btn" class="btn-macaron btn-soft px-5 py-2.5 text-sm">取消</button>
+        <button id="confirm-ok-btn" class="btn-macaron btn-pink px-5 py-2.5 text-sm">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-4xl mx-auto px-4 py-6 sm:py-8">
+
+    <!-- =========================================================
+         PAGE 1: 家長輸入設定頁 (Parent Input & Setup Page)
+         ========================================================= -->
+    <section id="page-setup" class="space-y-6">
+      <!-- Header -->
+      <header class="text-center space-y-2">
+        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FFF3B0] border-2 border-[#EDDA7A] text-[#6B5314] text-xs sm:text-sm font-bold shadow-xs">
+          ✨ 糖果馬卡龍色系・清晰慢速英語女聲
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-[#4A3E4D]">
+          🍬 學生英文串字與默書好幫手
+        </h1>
+        <p class="text-sm sm:text-base text-[#7D6E83]">
+          家長輸入生字或句子，系統以清晰慢速英語女聲讀出，連標點符號都可以逐個讀出來！
+        </p>
+      </header>
+
+      <!-- Input Card -->
+      <div class="macaron-card p-5 sm:p-7 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label for="words-input" class="text-lg font-extrabold text-[#4A3E4D] flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#FFD6E0] text-base">📝</span>
+            輸入默書生字或句子（每行一題）
+          </label>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-load-sample" type="button" class="btn-macaron btn-yellow px-4 py-2 text-xs sm:text-sm">
+              ✨ 載入示範生字與句子
+            </button>
+            <button id="btn-clear-input" type="button" class="btn-macaron btn-soft px-3.5 py-2 text-xs sm:text-sm">
+              🗑️ 清空
+            </button>
+          </div>
+        </div>
+
+        <textarea
+          id="words-input"
+          rows="6"
+          placeholder="請輸入英文生字或句子，每行一題，例如：&#10;apple&#10;beautiful&#10;Good morning, Mary!&#10;How are you today?&#10;I like cats, dogs, and rabbits."
+          class="w-full rounded-2xl border-2 border-[#EADCE4] bg-[#FFFDFE] p-4 text-base sm:text-lg text-[#4A3E4D] placeholder:text-[#B5A6BA] focus:outline-none focus:border-[#F2A2B8] focus:ring-4 focus:ring-[#FFD6E0]/50 transition leading-relaxed"
+        ></textarea>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm text-[#7D6E83]">
+          <span id="item-count-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E5D4FF]/60 text-[#4A2D78] font-bold">
+            目前共有 0 題
+          </span>
+          <span>💡 支援標點符號：<code class="bg-[#FFF3B0] px-1.5 py-0.5 rounded">, . ! ? : ; " ( )</code></span>
+        </div>
+
+        <!-- Save / Load Lists (localStorage) -->
+        <div class="pt-3 border-t-2 border-dashed border-[#F5E6EE] space-y-3">
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input
+              id="list-name-input"
+              type="text"
+              placeholder="為今次默書清單改名（例如：P3 Unit 2 默書）"
+              class="flex-1 rounded-full border-2 border-[#EADCE4] bg-[#FFFDFE] px-4 py-2.5 text-sm text-[#4A3E4D] focus:outline-none focus:border-[#99CFF8] focus:ring-4 focus:ring-[#C7E8FF]/50"
+            />
+            <button id="btn-save-list" type="button" class="btn-macaron btn-mint px-5 py-2.5 text-sm shrink-0">
+              💾 儲存清單
+            </button>
+          </div>
+
+          <!-- Saved Lists Pills -->
+          <div id="saved-lists-wrapper" class="hidden space-y-2">
+            <p class="text-xs font-bold text-[#7D6E83]">📂 已儲存的默書清單（點擊載入）：</p>
+            <div id="saved-lists-container" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Settings Panel -->
+      <div class="macaron-card p-5 sm:p-7 space-y-6">
+        <h2 class="text-lg font-extrabold text-[#4A3E4D] flex items-center gap-2">
+          <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#C7E8FF] text-base">⚙️</span>
+          默書與發音設定
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <!-- Practice Mode -->
+          <div class="rounded-2xl bg-[#FFF9FB] border-2 border-[#F5E4EC] p-4 space-y-3">
+            <div class="font-bold text-sm text-[#4A3E4D]">🎯 練習模式</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" data-mode="typing" class="mode-btn btn-macaron btn-pink py-2.5 px-3 text-xs sm:text-sm">
+                ⌨️ 打字默寫模式
+              </button>
+              <button type="button" data-mode="paper" class="mode-btn btn-macaron btn-soft py-2.5 px-3 text-xs sm:text-sm">
+                ✏️ 紙筆默書模式
+              </button>
+            </div>
+            <p id="mode-desc" class="text-xs text-[#7D6E83]">
+              小朋友在每題輸入答案，全部完成後由系統自動核對並公佈所有答案。
+            </p>
+          </div>
+
+          <!-- Question Order -->
+          <div class="rounded-2xl bg-[#FFF9FB] border-2 border-[#F5E4EC] p-4 space-y-3">
+            <div class="font-bold text-sm text-[#4A3E4D]">🔀 題目順序</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button type="button" data-order="sequential" class="order-btn btn-macaron btn-lavender py-2.5 px-3 text-xs sm:text-sm">
+                📋 順序默寫
+              </button>
+              <button type="button" data-order="shuffle" class="order-btn btn-macaron btn-soft py-2.5 px-3 text-xs sm:text-sm">
+                🎲 隨機打亂
+              </button>
+            </div>
+            <p class="text-xs text-[#7D6E83]">
+              可按課文順序練習，或隨機抽問加強記憶。
+            </p>
+          </div>
+
+          <!-- Speech Speed -->
+          <div class="rounded-2xl bg-[#FFF9FB] border-2 border-[#F5E4EC] p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <label for="speed-slider" class="font-bold text-sm text-[#4A3E4D]">🐢 語速設定</label>
+              <span id="speed-label" class="px-3 py-0.5 rounded-full bg-[#C1F0DC] text-[#1F5B44] text-xs font-extrabold">
+                0.7x（慢速推薦）
+              </span>
+            </div>
+            <input id="speed-slider" type="range" min="0.45" max="1.1" step="0.05" value="0.7" class="macaron-slider w-full" />
+            <div class="flex justify-between text-[11px] font-bold text-[#9A8BA0]">
+              <span>0.45x 極慢</span>
+              <span>0.7x 慢速推薦</span>
+              <span>1.1x 正常</span>
+            </div>
+          </div>
+
+          <!-- English Female Voice Selector -->
+          <div class="rounded-2xl bg-[#FFF9FB] border-2 border-[#F5E4EC] p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <label for="voice-select" class="font-bold text-sm text-[#4A3E4D]">👩‍🏫 英語女聲選擇</label>
+              <button id="btn-test-voice" type="button" class="btn-macaron btn-blue px-3.5 py-1 text-xs">
+                🔊 試聽聲音
+              </button>
+            </div>
+            <select
+              id="voice-select"
+              class="w-full rounded-xl border-2 border-[#EADCE4] bg-white px-3 py-2 text-sm text-[#4A3E4D] focus:outline-none focus:border-[#99CFF8]"
+            >
+              <option value="">正在載入英語女聲...</option>
+            </select>
+            <p class="text-[11px] text-[#7D6E83]">
+              系統會自動優先選擇清晰的英語女聲（支援 Chrome / Safari / Edge / iPad）。
+            </p>
+          </div>
+        </div>
+
+        <!-- Punctuation Settings -->
+        <div class="rounded-2xl bg-[#FFFDF5] border-2 border-[#F5E7B8] p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <label class="flex items-center gap-3 cursor-pointer select-none">
+              <input id="punct-enabled" type="checkbox" checked class="w-5 h-5 accent-[#F2A2B8] rounded cursor-pointer" />
+              <span class="font-extrabold text-sm sm:text-base text-[#4A3E4D]">
+                🗣️ 自動讀出標點符號（推薦開啟）
+              </span>
+            </label>
+
+            <!-- UK/HK Full stop vs US Period -->
+            <div class="flex items-center gap-2 text-xs sm:text-sm">
+              <span class="font-bold text-[#7D6E83]">句號 ( . ) 讀法：</span>
+              <select id="period-style" class="rounded-full border-2 border-[#EDDA7A] bg-white px-3 py-1 font-bold text-[#6B5314] focus:outline-none">
+                <option value="full stop" selected>full stop（英式／香港學校推薦）</option>
+                <option value="period">period（美式）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-[#7D6E83]">
+            <span>讀出時會自動在句子與標點之間加入短暫停頓，令小朋友聽得更清楚！</span>
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none font-bold text-[#6B5314]">
+              <input id="apostrophe-enabled" type="checkbox" class="w-4 h-4 accent-[#F2A2B8] cursor-pointer" />
+              同時讀出縮寫撇號 ( ' → apostrophe )
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Start Practice Button -->
+      <div class="text-center pt-2 pb-6">
+        <button id="btn-start-practice" type="button" class="btn-macaron btn-pink text-lg sm:text-xl px-10 py-4 w-full sm:w-auto">
+          🚀 開始默書
+        </button>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PAGE 2: 小朋友默寫頁 (Student Dictation Page - No Answers Shown)
+         ========================================================= -->
+    <section id="page-practice" class="hidden space-y-5">
+      <!-- Top Bar -->
+      <div class="macaron-card p-4 sm:p-5 space-y-3">
+        <div class="flex items-center justify-between gap-3">
+          <button id="btn-back-setup" type="button" class="btn-macaron btn-soft px-4 py-2 text-xs sm:text-sm">
+            ⬅️ 返回家長頁
+          </button>
+          <div id="progress-text" class="text-base sm:text-lg font-black text-[#4A3E4D]">
+            第 1 / 5 題
+          </div>
+          <div id="mode-badge" class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-full bg-[#E5D4FF]/70 border-2 border-[#CBB0F7] text-[#4A2D78] font-black text-xs sm:text-sm">
+            ⌨️ 打字默寫
+          </div>
+        </div>
+
+        <!-- Rainbow Progress Bar -->
+        <div class="w-full h-4 bg-[#F6ECF2] rounded-full overflow-hidden p-0.5">
+          <div id="progress-bar" class="macaron-rainbow h-full rounded-full transition-all duration-500" style="width: 20%;"></div>
+        </div>
+
+        <!-- Question Number Navigation Pills -->
+        <div class="pt-1 space-y-1.5">
+          <div id="question-nav" class="flex flex-wrap items-center justify-center gap-2"></div>
+          <p id="question-nav-hint" class="text-center text-[11px] font-bold text-[#9A8BA0]">
+            點擊題號可隨時切換重聽或修改（薄荷綠代表已填寫，全部完成後才一次過對答案）
+          </p>
+        </div>
+      </div>
+
+      <!-- Main Audio & Dictation Card -->
+      <div class="macaron-card p-6 sm:p-8 space-y-6 text-center">
+        <!-- Big Play Button -->
+        <div class="flex flex-col items-center gap-4">
+          <button id="btn-play-main" type="button" class="btn-macaron btn-blue text-xl sm:text-2xl px-10 py-5 w-full sm:w-auto min-w-[250px]">
+            ▶️ 播放這一題
+          </button>
+
+          <!-- Helper Audio Buttons -->
+          <div class="flex flex-wrap items-center justify-center gap-2.5">
+            <button id="btn-play-ultraslow" type="button" class="btn-macaron btn-mint px-4 py-2.5 text-xs sm:text-sm">
+              🐢 超慢速讀一次
+            </button>
+            <button id="btn-play-wordbyword" type="button" class="btn-macaron btn-lavender px-4 py-2.5 text-xs sm:text-sm">
+              🧩 逐字慢讀
+            </button>
+            <button id="btn-stop-audio" type="button" class="btn-macaron btn-soft px-4 py-2.5 text-xs sm:text-sm">
+              ⏹ 停止播放
+            </button>
+          </div>
+        </div>
+
+        <!-- Inline Quick Controls (Speed & Punctuation) -->
+        <div class="rounded-2xl bg-[#FFF9FB] border-2 border-[#F5E4EC] px-4 py-3 flex flex-col sm:flex-row items-center justify-center gap-4 text-xs sm:text-sm">
+          <div class="flex items-center gap-2.5 w-full sm:w-auto justify-center">
+            <span class="font-bold text-[#7D6E83] shrink-0">語速：</span>
+            <input id="inline-speed-slider" type="range" min="0.45" max="1.1" step="0.05" value="0.7" class="macaron-slider w-32 sm:w-36" />
+            <span id="inline-speed-val" class="font-black text-[#4A3E4D] w-10 text-left">0.7x</span>
+          </div>
+          <label class="inline-flex items-center gap-2 cursor-pointer select-none font-bold text-[#4A3E4D]">
+            <input id="inline-punct-toggle" type="checkbox" checked class="w-4 h-4 accent-[#F2A2B8] cursor-pointer" />
+            讀出標點符號
+          </label>
+        </div>
+
+        <!-- TYPING MODE AREA (No answers or instant check) -->
+        <div id="typing-mode-area" class="space-y-3 pt-1">
+          <div class="max-w-xl mx-auto space-y-2">
+            <input
+              id="answer-input"
+              type="text"
+              spellcheck="false"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="off"
+              placeholder="請在這裡輸入聽到的英文（按 Enter 跳去下一題）..."
+              class="w-full text-center rounded-2xl border-2 border-[#CBB0F7] bg-[#FFFDFE] px-5 py-4 text-xl sm:text-2xl font-bold text-[#4A3E4D] placeholder:text-[#C5B7CB] focus:outline-none focus:border-[#9D4EDD] focus:ring-4 focus:ring-[#E5D4FF]/60 transition"
+            />
+            <p class="text-xs text-[#9A8BA0] font-bold">
+              💡 輸入內容會自動暫存，完成所有題目後才會一次過顯示答案及批改！
+            </p>
+          </div>
+        </div>
+
+        <!-- PAPER MODE AREA (No answers shown) -->
+        <div id="paper-mode-area" class="hidden pt-1">
+          <div class="max-w-lg mx-auto rounded-2xl bg-[#FFFDF5] border-2 border-[#EDDA7A] p-5 text-sm sm:text-base font-bold text-[#6B5314] leading-relaxed">
+            ✏️ 請專心聽，並在默書簿上寫下這一題，寫好後按「下一題」繼續！
+          </div>
+        </div>
+
+        <!-- Bottom Navigation Buttons -->
+        <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 pt-3 border-t-2 border-dashed border-[#F5E6EE]">
+          <button id="btn-prev-question" type="button" class="btn-macaron btn-soft px-6 py-3 text-sm sm:text-base">
+            ⬅️ 上一題
+          </button>
+          <button id="btn-next-question" type="button" class="btn-macaron btn-pink px-8 py-3.5 text-base sm:text-lg">
+            下一題 ➡️
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PAGE 3: 全部完成後 — 對答案與總結頁 (Review & Grading Page)
+         ========================================================= -->
+    <section id="page-summary" class="hidden space-y-6">
+      <!-- Celebration Card with Canvas Confetti -->
+      <div class="macaron-card p-6 sm:p-8 text-center relative overflow-hidden">
+        <canvas id="confetti-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+        <div class="relative z-10 space-y-3">
+          <div class="text-5xl sm:text-6xl">🎉🌟🍬</div>
+          <h2 id="summary-heading" class="text-2xl sm:text-3xl font-black text-[#4A3E4D]">
+            🌟 叻叻呀！繼續努力！
+          </h2>
+          <p id="summary-subtitle" class="text-sm sm:text-base text-[#7D6E83] font-bold">
+            完成全部默書啦！一齊對答案吧！繼續努力！
+          </p>
+          <div id="summary-score-pill" class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#FFF3B0] border-2 border-[#EDDA7A] text-[#6B5314] font-black text-base sm:text-lg"></div>
+        </div>
+      </div>
+
+      <!-- Review List -->
+      <div class="macaron-card p-5 sm:p-7 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-lg font-extrabold text-[#4A3E4D] flex items-center gap-2">
+            <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-[#C1F0DC] text-base">📋</span>
+            全部題目對答案清單
+          </h3>
+          <span id="review-list-hint" class="text-xs font-bold text-[#7D6E83]"></span>
+        </div>
+        <div id="review-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex flex-wrap items-center justify-center gap-3 pb-8">
+        <button id="btn-retry-missed" type="button" class="hidden btn-macaron btn-yellow px-7 py-3.5 text-base">
+          🔄 只重溫錯題
+        </button>
+        <button id="btn-retry-all" type="button" class="btn-macaron btn-mint px-7 py-3.5 text-base">
+          🔁 全部重新默一次
+        </button>
+        <button id="btn-return-edit" type="button" class="btn-macaron btn-pink px-7 py-3.5 text-base">
+          📝 返回修改生字表
+        </button>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    /* =====================================================================
+       STATE & CONFIGURATION
+       ===================================================================== */
+    const STORAGE_KEY = 'macaron_dictation_lists_v1';
+
+    const SAMPLE_ITEMS = [
+      'apple',
+      'beautiful',
+      'Good morning, Mary!',
+      'How are you today?',
+      'I like cats, dogs, and rabbits.'
+    ];
+
+    // Priority list for clear English female voices across Chrome, Safari, Edge, iPadOS
+    const PREFERRED_FEMALE_VOICES = [
+      'Google UK English Female',
+      'Samantha',
+      'Serena',
+      'Karen',
+      'Kate',
+      'Martha',
+      'Victoria',
+      'Moira',
+      'Libby',
+      'Sonia',
+      'Jenny',
+      'Aria',
+      'Zira',
+      'Google US English',
+      'Tessa',
+      'Fiona',
+      'Ava',
+      'Allison',
+      'Susan'
+    ];
+
+    const state = {
+      mode: 'typing', // 'typing' | 'paper'
+      order: 'sequential', // 'sequential' | 'shuffle'
+      speed: 0.7,
+      punctEnabled: true,
+      periodStyle: 'full stop', // 'full stop' | 'period'
+      apostropheEnabled: false,
+      selectedVoiceURI: '',
+      voices: [],
+
+      // Practice session state
+      items: [], // Array of strings
+      currentIndex: 0,
+      answers: [], // User typed answers per question (typing mode)
+      paperChecks: [], // null | 'correct' | 'wrong' per question (paper mode)
+      visited: [], // Track visited questions
+
+      // Speech engine control
+      speechSessionId: 0,
+      speechTimer: null,
+      isSpeaking: false,
+      activeUtterance: null, // Prevent GC on Safari/Chrome
+
+      // Confetti animation frame
+      confettiRaf: null
+    };
+
+    /* =====================================================================
+       DOM REFERENCES
+       ===================================================================== */
+    const el = {
+      pageSetup: document.getElementById('page-setup'),
+      pagePractice: document.getElementById('page-practice'),
+      pageSummary: document.getElementById('page-summary'),
+
+      wordsInput: document.getElementById('words-input'),
+      itemCountBadge: document.getElementById('item-count-badge'),
+      btnLoadSample: document.getElementById('btn-load-sample'),
+      btnClearInput: document.getElementById('btn-clear-input'),
+      listNameInput: document.getElementById('list-name-input'),
+      btnSaveList: document.getElementById('btn-save-list'),
+      savedListsWrapper: document.getElementById('saved-lists-wrapper'),
+      savedListsContainer: document.getElementById('saved-lists-container'),
+
+      modeBtns: document.querySelectorAll('.mode-btn'),
+      modeDesc: document.getElementById('mode-desc'),
+      orderBtns: document.querySelectorAll('.order-btn'),
+      speedSlider: document.getElementById('speed-slider'),
+      speedLabel: document.getElementById('speed-label'),
+      voiceSelect: document.getElementById('voice-select'),
+      btnTestVoice: document.getElementById('btn-test-voice'),
+      punctEnabled: document.getElementById('punct-enabled'),
+      periodStyle: document.getElementById('period-style'),
+      apostropheEnabled: document.getElementById('apostrophe-enabled'),
+      btnStartPractice: document.getElementById('btn-start-practice'),
+
+      // Page 2
+      btnBackSetup: document.getElementById('btn-back-setup'),
+      progressText: document.getElementById('progress-text'),
+      progressBar: document.getElementById('progress-bar'),
+      modeBadge: document.getElementById('mode-badge'),
+      questionNav: document.getElementById('question-nav'),
+      questionNavHint: document.getElementById('question-nav-hint'),
+      btnPlayMain: document.getElementById('btn-play-main'),
+      btnPlayUltraslow: document.getElementById('btn-play-ultraslow'),
+      btnPlayWordByWord: document.getElementById('btn-play-wordbyword'),
+      btnStopAudio: document.getElementById('btn-stop-audio'),
+      inlineSpeedSlider: document.getElementById('inline-speed-slider'),
+      inlineSpeedVal: document.getElementById('inline-speed-val'),
+      inlinePunctToggle: document.getElementById('inline-punct-toggle'),
+
+      typingModeArea: document.getElementById('typing-mode-area'),
+      answerInput: document.getElementById('answer-input'),
+      paperModeArea: document.getElementById('paper-mode-area'),
+      btnPrevQuestion: document.getElementById('btn-prev-question'),
+      btnNextQuestion: document.getElementById('btn-next-question'),
+
+      // Page 3
+      confettiCanvas: document.getElementById('confetti-canvas'),
+      summaryHeading: document.getElementById('summary-heading'),
+      summarySubtitle: document.getElementById('summary-subtitle'),
+      summaryScorePill: document.getElementById('summary-score-pill'),
+      reviewListHint: document.getElementById('review-list-hint'),
+      reviewList: document.getElementById('review-list'),
+      btnRetryMissed: document.getElementById('btn-retry-missed'),
+      btnRetryAll: document.getElementById('btn-retry-all'),
+      btnReturnEdit: document.getElementById('btn-return-edit'),
+
+      // Modals & Toast
+      toastContainer: document.getElementById('toast-container'),
+      confirmModal: document.getElementById('confirm-modal'),
+      confirmTitle: document.getElementById('confirm-title'),
+      confirmMessage: document.getElementById('confirm-message'),
+      confirmCancelBtn: document.getElementById('confirm-cancel-btn'),
+      confirmOkBtn: document.getElementById('confirm-ok-btn')
+    };
+
+    /* =====================================================================
+       UTILITIES: TOAST, CONFIRM MODAL, GENTLE CHIME
+       ===================================================================== */
+    function showToast(message, type = 'info') {
+      const colors = {
+        info: 'bg-[#C7E8FF] border-[#8BC9F5] text-[#1E4E75]',
+        success: 'bg-[#C1F0DC] border-[#8AD7B8] text-[#1F5B44]',
+        warn: 'bg-[#FFF3B0] border-[#E8D575] text-[#6B5314]',
+        error: 'bg-[#FFD6E0] border-[#F4A6BA] text-[#6B2D42]'
+      };
+      const div = document.createElement('div');
+      div.className = `pointer-events-auto rounded-full border-2 px-5 py-2.5 text-sm font-extrabold text-center shadow-md animate-pop ${colors[type] || colors.info}`;
+      div.textContent = message;
+      el.toastContainer.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        div.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => div.remove(), 300);
+      }, 2600);
+    }
+
+    function showConfirm(title, message) {
+      return new Promise((resolve) => {
+        el.confirmTitle.textContent = title;
+        el.confirmMessage.textContent = message;
+        el.confirmModal.classList.remove('hidden');
+        el.confirmModal.classList.add('flex');
+
+        const cleanup = (result) => {
+          el.confirmModal.classList.add('hidden');
+          el.confirmModal.classList.remove('flex');
+          el.confirmOkBtn.onclick = null;
+          el.confirmCancelBtn.onclick = null;
+          resolve(result);
+        };
+
+        el.confirmOkBtn.onclick = () => cleanup(true);
+        el.confirmCancelBtn.onclick = () => cleanup(false);
+      });
+    }
+
+    // Gentle WebAudio chime for correct answer (no external audio needed)
+    function playGentleChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const notes = [523.25, 659.25, 783.99]; // C5, E5, G5
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + idx * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.12, ctx.currentTime + idx * 0.09 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.09 + 0.28);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.09);
+          osc.stop(ctx.currentTime + idx * 0.09 + 0.3);
+        });
+      } catch (e) {
+        // Ignore audio errors
+      }
+    }
+
+    function escapeHTML(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /* =====================================================================
+       WEB SPEECH API: VOICE LOADING & SEGMENTED PUNCTUATION ENGINE
+       ===================================================================== */
+    function loadVoices() {
+      if (!('speechSynthesis' in window)) {
+        el.voiceSelect.innerHTML = '<option value="">此瀏覽器不支援語音朗讀</option>';
+        return;
+      }
+
+      const allVoices = window.speechSynthesis.getVoices();
+      if (!allVoices.length) return;
+
+      // Filter English voices
+      const enVoices = allVoices.filter(v => v.lang && v.lang.toLowerCase().startsWith('en'));
+      state.voices = enVoices.length ? enVoices : allVoices;
+
+      // Score voices to prioritize clear English female voices
+      const getVoiceScore = (v) => {
+        const nameLower = v.name.toLowerCase();
+        for (let i = 0; i < PREFERRED_FEMALE_VOICES.length; i++) {
+          if (nameLower.includes(PREFERRED_FEMALE_VOICES[i].toLowerCase())) {
+            return 1000 - i * 10;
+          }
+        }
+        let score = 0;
+        if (nameLower.includes('female') || nameLower.includes('woman')) score += 200;
+        if (v.lang.toLowerCase().includes('gb')) score += 40;
+        if (v.lang.toLowerCase().includes('us')) score += 30;
+        if (nameLower.includes('natural') || nameLower.includes('enhanced') || nameLower.includes('premium')) score += 50;
+        return score;
+      };
+
+      const sorted = [...state.voices].sort((a, b) => getVoiceScore(b) - getVoiceScore(a));
+      state.voices = sorted;
+
+      el.voiceSelect.innerHTML = '';
+      sorted.forEach((v) => {
+        const opt = document.createElement('option');
+        opt.value = v.voiceURI;
+        opt.textContent = `${v.name} (${v.lang})`;
+        el.voiceSelect.appendChild(opt);
+      });
+
+      // Keep previous selection if still valid, else pick top recommended female voice
+      if (state.selectedVoiceURI && sorted.some(v => v.voiceURI === state.selectedVoiceURI)) {
+        el.voiceSelect.value = state.selectedVoiceURI;
+      } else if (sorted.length > 0) {
+        state.selectedVoiceURI = sorted[0].voiceURI;
+        el.voiceSelect.value = state.selectedVoiceURI;
+      }
+    }
+
+    function getSelectedVoice() {
+      return state.voices.find(v => v.voiceURI === state.selectedVoiceURI) || state.voices[0] || null;
+    }
+
+    function setSpeakingUI(speaking) {
+      state.isSpeaking = speaking;
+      if (speaking) {
+        el.btnPlayMain.classList.add('speaking-pulse');
+        el.btnPlayMain.innerHTML = '🔊 正在朗讀...';
+      } else {
+        el.btnPlayMain.classList.remove('speaking-pulse');
+        el.btnPlayMain.innerHTML = '▶️ 播放這一題';
+      }
+    }
+
+    function cancelSpeech() {
+      state.speechSessionId++;
+      if (state.speechTimer) {
+        clearTimeout(state.speechTimer);
+        state.speechTimer = null;
+      }
+      state.activeUtterance = null;
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      setSpeakingUI(false);
+    }
+
+    /**
+     * Tokenize text into ordered speech segments so punctuation is spoken
+     * clearly with a gentle pause between words/phrases and punctuation marks.
+     */
+    function buildSpeechSegments(text, { readPunct, periodStyle, readApostrophe, wordByWord }) {
+      const punctMap = {
+        ',': 'comma',
+        '.': periodStyle || 'full stop',
+        '!': 'exclamation mark',
+        '?': 'question mark',
+        ':': 'colon',
+        ';': 'semicolon',
+        '(': 'open bracket',
+        ')': 'close bracket',
+        '“': 'open quotation mark',
+        '”': 'close quotation mark'
+      };
+      if (readApostrophe) {
+        punctMap["'"] = 'apostrophe';
+        punctMap['’'] = 'apostrophe';
+      }
+
+      const segments = [];
+      let quoteOpen = true;
+      let buffer = '';
+
+      const flushBuffer = () => {
+        const trimmed = buffer.trim();
+        if (!trimmed) {
+          buffer = '';
+          return;
+        }
+        if (wordByWord) {
+          // Split into individual words
+          const words = trimmed.split(/\s+/).filter(Boolean);
+          words.forEach(w => segments.push({ type: 'text', text: w }));
+        } else {
+          segments.push({ type: 'text', text: trimmed });
+        }
+        buffer = '';
+      };
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+
+        if (readPunct && (ch === '"' || punctMap[ch])) {
+          flushBuffer();
+          let spokenPunct = punctMap[ch];
+          if (ch === '"') {
+            spokenPunct = quoteOpen ? 'open quotation mark' : 'close quotation mark';
+            quoteOpen = !quoteOpen;
+          }
+          segments.push({ type: 'punct', text: spokenPunct });
+        } else {
+          buffer += ch;
+        }
+      }
+      flushBuffer();
+
+      return segments;
+    }
+
+    function speakText(text, options = {}) {
+      if (!('speechSynthesis' in window)) {
+        showToast('抱歉，此瀏覽器不支援語音播放功能。', 'error');
+        return;
+      }
+
+      cancelSpeech();
+      const sessionId = state.speechSessionId;
+
+      const rate = options.rate !== undefined ? options.rate : state.speed;
+      const wordByWord = Boolean(options.wordByWord);
+      const readPunct = options.readPunct !== undefined ? options.readPunct : state.punctEnabled;
+
+      const segments = buildSpeechSegments(text, {
+        readPunct,
+        periodStyle: state.periodStyle,
+        readApostrophe: state.apostropheEnabled,
+        wordByWord
+      });
+
+      if (!segments.length) return;
+
+      const voice = getSelectedVoice();
+      setSpeakingUI(true);
+
+      let idx = 0;
+
+      const speakNext = () => {
+        if (sessionId !== state.speechSessionId) return;
+        if (idx >= segments.length) {
+          setSpeakingUI(false);
+          return;
+        }
+
+        const seg = segments[idx];
+        const utter = new SpeechSynthesisUtterance(seg.text);
+        state.activeUtterance = utter;
+
+        if (voice) {
+          utter.voice = voice;
+          utter.lang = voice.lang;
+        } else {
+          utter.lang = 'en-GB';
+        }
+
+        // Slightly gentler rate for punctuation so it sounds super clear
+        utter.rate = seg.type === 'punct' ? Math.max(0.55, Math.min(rate, 0.85)) : rate;
+        utter.pitch = 1.02;
+
+        utter.onend = () => {
+          if (sessionId !== state.speechSessionId) return;
+          idx++;
+          if (idx >= segments.length) {
+            setSpeakingUI(false);
+            return;
+          }
+          // Pause duration: 650ms for word-by-word, 260ms around punctuation
+          const pauseMs = wordByWord ? 650 : 260;
+          state.speechTimer = setTimeout(speakNext, pauseMs);
+        };
+
+        utter.onerror = () => {
+          if (sessionId !== state.speechSessionId) return;
+          setSpeakingUI(false);
+        };
+
+        window.speechSynthesis.speak(utter);
+      };
+
+      // Small initial delay after cancel() for Safari/Chrome reliability
+      state.speechTimer = setTimeout(speakNext, 60);
+    }
+
+    /* =====================================================================
+       LOCALSTORAGE: SAVE / LOAD / DELETE DICTATION LISTS
+       ===================================================================== */
+    function getSavedLists() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveListsToStorage(lists) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(lists));
+      } catch {
+        showToast('儲存失敗，瀏覽器空間可能已滿。', 'error');
+      }
+    }
+
+    function renderSavedLists() {
+      const lists = getSavedLists();
+      el.savedListsContainer.innerHTML = '';
+
+      if (!lists.length) {
+        el.savedListsWrapper.classList.add('hidden');
+        return;
+      }
+
+      el.savedListsWrapper.classList.remove('hidden');
+      lists.forEach((item) => {
+        const pill = document.createElement('div');
+        pill.className = 'inline-flex items-center gap-1.5 rounded-full bg-[#FFF3B0]/70 border-2 border-[#EDDA7A] pl-3.5 pr-1.5 py-1 text-xs font-bold text-[#6B5314]';
+
+        const loadBtn = document.createElement('button');
+        loadBtn.type = 'button';
+        loadBtn.className = 'hover:underline cursor-pointer';
+        loadBtn.textContent = `${item.name} (${item.items.length}題)`;
+        loadBtn.onclick = () => {
+          el.wordsInput.value = item.items.join('\n');
+          el.listNameInput.value = item.name;
+          updateItemCount();
+          showToast(`已載入「${item.name}」✨`, 'success');
+        };
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'w-5 h-5 rounded-full bg-[#FFD6E0] text-[#6B2D42] hover:bg-[#F4A6BA] flex items-center justify-center text-[10px] cursor-pointer';
+        delBtn.title = '刪除清單';
+        delBtn.textContent = '✕';
+        delBtn.onclick = async () => {
+          const ok = await showConfirm('刪除清單', `確定要刪除「${item.name}」嗎？`);
+          if (!ok) return;
+          const updated = getSavedLists().filter(l => l.id !== item.id);
+          saveListsToStorage(updated);
+          renderSavedLists();
+          showToast('已刪除清單。', 'info');
+        };
+
+        pill.appendChild(loadBtn);
+        pill.appendChild(delBtn);
+        el.savedListsContainer.appendChild(pill);
+      });
+    }
+
+    /* =====================================================================
+       PAGE 1 LOGIC: SETUP & CONTROLS
+       ===================================================================== */
+    function parseInputItems() {
+      return el.wordsInput.value
+        .split('\n')
+        .map(line => line.trim())
+        .filter(line => line.length > 0);
+    }
+
+    function updateItemCount() {
+      const count = parseInputItems().length;
+      el.itemCountBadge.textContent = `目前共有 ${count} 題`;
+    }
+
+    function updateSpeedUI(val) {
+      state.speed = parseFloat(val);
+      el.speedSlider.value = state.speed;
+      el.inlineSpeedSlider.value = state.speed;
+      el.inlineSpeedVal.textContent = `${state.speed.toFixed(2).replace(/0$/, '')}x`;
+
+      let desc = '正常';
+      if (state.speed <= 0.55) desc = '極慢';
+      else if (state.speed <= 0.8) desc = '慢速推薦';
+      el.speedLabel.textContent = `${state.speed.toFixed(2).replace(/0$/, '')}x（${desc}）`;
+    }
+
+    function setPracticeMode(mode) {
+      state.mode = mode;
+      el.modeBtns.forEach(btn => {
+        const active = btn.dataset.mode === mode;
+        btn.classList.remove('btn-pink', 'btn-soft');
+        btn.classList.add(active ? 'btn-pink' : 'btn-soft');
+      });
+      el.modeDesc.textContent = mode === 'typing'
+        ? '小朋友在每題輸入答案，全部完成後由系統自動核對並公佈所有答案。'
+        : '小朋友聽完後寫在默書簿上，全部聽寫完成後在最後頁面一次過顯示全部答案方便對卷。';
+    }
+
+    function setQuestionOrder(order) {
+      state.order = order;
+      el.orderBtns.forEach(btn => {
+        const active = btn.dataset.order === order;
+        btn.classList.remove('btn-lavender', 'btn-soft');
+        btn.classList.add(active ? 'btn-lavender' : 'btn-soft');
+      });
+    }
+
+    function showPage(pageName) {
+      cancelSpeech();
+      if (pageName !== 'summary' && state.confettiRaf) {
+        cancelAnimationFrame(state.confettiRaf);
+        state.confettiRaf = null;
+      }
+      el.pageSetup.classList.toggle('hidden', pageName !== 'setup');
+      el.pagePractice.classList.toggle('hidden', pageName !== 'practice');
+      el.pageSummary.classList.toggle('hidden', pageName !== 'summary');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* =====================================================================
+       PAGE 2 LOGIC: STUDENT DICTATION (STRICTLY NO ANSWERS SHOWN)
+       ===================================================================== */
+    function startPracticeSession(customItems = null) {
+      let list = customItems ? [...customItems] : parseInputItems();
+      if (!list.length) {
+        showToast('請先輸入至少一個英文生字或句子呀！📝', 'warn');
+        el.wordsInput.focus();
+        return;
+      }
+
+      if (!customItems && state.order === 'shuffle') {
+        for (let i = list.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [list[i], list[j]] = [list[j], list[i]];
+        }
+      }
+
+      state.items = list;
+      state.currentIndex = 0;
+      state.answers = list.map(() => '');
+      state.paperChecks = list.map(() => null);
+      state.visited = list.map((_, idx) => idx === 0);
+
+      el.modeBadge.textContent = state.mode === 'typing' ? '⌨️ 打字默寫' : '✏️ 紙筆默書';
+      el.typingModeArea.classList.toggle('hidden', state.mode !== 'typing');
+      el.paperModeArea.classList.toggle('hidden', state.mode !== 'paper');
+      el.questionNavHint.textContent = state.mode === 'typing'
+        ? '點擊題號可隨時切換重聽或修改（薄荷綠代表已填寫，全部完成後才一次過對答案）'
+        : '點擊題號可隨時重聽前面題目（全部完成後才一次過顯示所有答案）';
+
+      showPage('practice');
+      renderCurrentQuestion();
+    }
+
+    function renderQuestionNav() {
+      el.questionNav.innerHTML = '';
+      state.items.forEach((_, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isCurrent = idx === state.currentIndex;
+        const isFilled = state.mode === 'typing' && state.answers[idx].trim().length > 0;
+
+        let styleClass = 'bg-white border-2 border-[#EADCE4] text-[#7D6E83] hover:bg-[#FFF2F7]';
+        if (isCurrent) {
+          styleClass = 'bg-[#FFD6E0] border-2 border-[#FF8FAB] text-[#6B2D42] scale-110 shadow-sm';
+        } else if (isFilled) {
+          styleClass = 'bg-[#C7F9CC] border-2 border-[#57CC99] text-[#1F5B44]';
+        } else if (state.mode === 'paper' && state.visited[idx]) {
+          styleClass = 'bg-[#BDE0FE]/70 border-2 border-[#4EA8DE] text-[#1E4E75]';
+        }
+
+        btn.className = `q-nav-pill ${styleClass}`;
+        btn.textContent = idx + 1;
+        btn.title = `第 ${idx + 1} 題${isFilled ? '（已填寫）' : ''}`;
+        btn.onclick = () => {
+          state.currentIndex = idx;
+          state.visited[idx] = true;
+          renderCurrentQuestion();
+        };
+        el.questionNav.appendChild(btn);
+      });
+    }
+
+    function renderCurrentQuestion() {
+      cancelSpeech();
+      const total = state.items.length;
+      const idx = state.currentIndex;
+      state.visited[idx] = true;
+
+      el.progressText.textContent = `第 ${idx + 1} / ${total} 題`;
+      el.progressBar.style.width = `${Math.round(((idx + 1) / total) * 100)}%`;
+
+      // Restore saved answer for current question
+      if (state.mode === 'typing') {
+        el.answerInput.value = state.answers[idx] || '';
+        setTimeout(() => el.answerInput.focus(), 80);
+      }
+
+      // Update Prev / Next / Finish buttons
+      el.btnPrevQuestion.disabled = idx === 0;
+      const isLast = idx === total - 1;
+      el.btnNextQuestion.classList.remove('btn-pink', 'btn-mint');
+      if (isLast) {
+        el.btnNextQuestion.classList.add('btn-mint');
+        el.btnNextQuestion.textContent = '✅ 完成默書，對答案！';
+      } else {
+        el.btnNextQuestion.classList.add('btn-pink');
+        el.btnNextQuestion.textContent = '下一題 ➡️';
+      }
+
+      renderQuestionNav();
+    }
+
+    async function handleNextOrFinish() {
+      const isLast = state.currentIndex === state.items.length - 1;
+      if (!isLast) {
+        state.currentIndex++;
+        renderCurrentQuestion();
+        return;
+      }
+
+      // On last question: check if any typing answers are blank
+      if (state.mode === 'typing') {
+        const blankIndices = state.answers
+          .map((ans, idx) => (ans.trim() === '' ? idx + 1 : null))
+          .filter(Boolean);
+
+        if (blankIndices.length > 0) {
+          const ok = await showConfirm(
+            '仲有題目未填寫呀！',
+            `第 ${blankIndices.join('、')} 題（共 ${blankIndices.length} 題）仲未填寫，確定要直接交卷對答案嗎？`
+          );
+          if (!ok) return;
+        }
+      }
+
+      showSummaryPage();
+    }
+
+    /* =====================================================================
+       PAGE 3 LOGIC: GRADING, ANSWER COMPARISON & CANVAS CONFETTI
+       ===================================================================== */
+    function normalizeForCompare(str) {
+      return str
+        .trim()
+        .replace(/\s+/g, ' ')
+        // Tolerate accidental spaces before punctuation marks
+        .replace(/\s+([,.!?:;)])/g, '$1')
+        // Tolerate missing/extra space after opening bracket
+        .replace(/(\()\s+/g, '$1');
+    }
+
+    function isTypingCorrect(userAns, target) {
+      return normalizeForCompare(userAns) === normalizeForCompare(target);
+    }
+
+    function buildVisualDiff(typed, target) {
+      const cleanTyped = typed.trim();
+      if (!cleanTyped) {
+        return '<span class="text-[#9A8BA0] italic">（未填寫）</span>';
+      }
+      let html = '';
+      for (let i = 0; i < cleanTyped.length; i++) {
+        const ch = escapeHTML(cleanTyped[i]);
+        if (i < target.length && cleanTyped[i] === target[i]) {
+          html += `<span class="bg-[#C7F9CC] text-[#1F5B44] px-0.5 rounded">${ch}</span>`;
+        } else {
+          html += `<span class="bg-[#FFD6E0] text-[#9E2A47] underline decoration-wavy px-0.5 rounded">${ch}</span>`;
+        }
+      }
+      return html;
+    }
+
+    function startCanvasConfetti() {
+      const canvas = el.confettiCanvas;
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width || 600;
+      canvas.height = rect.height || 260;
+
+      const colors = ['#FFD6E0', '#FF8FAB', '#C7F9CC', '#57CC99', '#FFF3B0', '#F4A261', '#E0C3FC', '#BDE0FE'];
+      const particles = Array.from({ length: 42 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height - canvas.height,
+        size: 6 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        speedY: 1.2 + Math.random() * 1.8,
+        speedX: (Math.random() - 0.5) * 1.2,
+        rot: Math.random() * Math.PI * 2,
+        rotSpeed: (Math.random() - 0.5) * 0.12
+      }));
+
+      if (state.confettiRaf) cancelAnimationFrame(state.confettiRaf);
+
+      const draw = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach((p) => {
+          p.y += p.speedY;
+          p.x += p.speedX;
+          p.rot += p.rotSpeed;
+          if (p.y > canvas.height + 15) {
+            p.y = -15;
+            p.x = Math.random() * canvas.width;
+          }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        });
+        state.confettiRaf = requestAnimationFrame(draw);
+      };
+      draw();
+    }
+
+    function updatePaperSummaryScore() {
+      const total = state.items.length;
+      const correctCount = state.paperChecks.filter(c => c === 'correct').length;
+      const wrongCount = state.paperChecks.filter(c => c === 'wrong').length;
+      const checkedCount = correctCount + wrongCount;
+
+      if (checkedCount === 0) {
+        el.summaryScorePill.textContent = `📝 共 ${total} 題｜請點擊下方 ✅ / ❌ 核對默書簿`;
+        el.summaryHeading.textContent = '👏 完成全部默書啦！';
+        el.summarySubtitle.textContent = '一齊對答案吧！繼續努力！';
+      } else {
+        el.summaryScorePill.textContent = `✅ 答對：${correctCount} / ${total} 題 ｜ ❌ 錯題：${wrongCount} 題`;
+        if (correctCount === total) {
+          el.summaryHeading.textContent = '🌟 叻叻呀！繼續努力！';
+          el.summarySubtitle.textContent = '全部答啱晒，超級犀利呀！🏆';
+        } else {
+          el.summaryHeading.textContent = '👏 完成全部默書啦！';
+          el.summarySubtitle.textContent = '一齊對答案吧！有錯題可以按下方「只重溫錯題」再練熟啲！繼續努力！';
+        }
+      }
+
+      el.btnRetryMissed.classList.toggle('hidden', wrongCount === 0);
+    }
+
+    function showSummaryPage() {
+      showPage('summary');
+      startCanvasConfetti();
+      playGentleChime();
+
+      const total = state.items.length;
+      el.reviewList.innerHTML = '';
+
+      if (state.mode === 'typing') {
+        let correctCount = 0;
+        const missedTargets = [];
+
+        state.items.forEach((target, i) => {
+          const userAns = state.answers[i] || '';
+          const correct = isTypingCorrect(userAns, target);
+          if (correct) correctCount++;
+          else missedTargets.push(target);
+
+          const row = document.createElement('div');
+          row.className = `rounded-2xl border-2 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+            correct ? 'border-[#96DFC0] bg-[#F3FDF7]' : 'border-[#F7B4C6] bg-[#FFF5F8]'
+          }`;
+
+          const badgeHTML = correct
+            ? '<span class="px-3 py-1 rounded-full bg-[#C7F9CC] text-[#1F5B44] text-xs font-extrabold">✅ 答對</span>'
+            : '<span class="px-3 py-1 rounded-full bg-[#FFD6E0] text-[#6B2D42] text-xs font-extrabold">❌ 要再溫習</span>';
+
+          const compareHTML = correct
+            ? `<div class="text-xs sm:text-sm text-[#2E7559] font-bold">你的答案：${escapeHTML(userAns.trim())}</div>`
+            : `<div class="text-xs sm:text-sm text-[#7D6E83]">你的答案：<span class="font-mono font-bold text-base">${buildVisualDiff(userAns, target)}</span></div>`;
+
+          row.innerHTML = `
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-black text-[#9A8BA0]">#${i + 1}</span>
+                <span class="text-base sm:text-lg font-black text-[#4A3E4D]">${escapeHTML(target)}</span>
+                ${badgeHTML}
+              </div>
+              ${compareHTML}
+            </div>
+            <button type="button" class="mini-play-btn btn-macaron btn-blue px-4 py-2 text-xs sm:text-sm shrink-0 self-start sm:self-center">
+              🔊 重聽
+            </button>
+          `;
+
+          row.querySelector('.mini-play-btn').onclick = () => speakText(target);
+          el.reviewList.appendChild(row);
+        });
+
+        const ratio = total > 0 ? correctCount / total : 0;
+        el.summaryScorePill.textContent = `⭐ 總分：答對 ${correctCount} / ${total} 題（${Math.round(ratio * 100)}%）`;
+        el.reviewListHint.textContent = '系統已自動核對所有答案，點擊喇叭可重聽';
+
+        if (ratio >= 0.8) {
+          el.summaryHeading.textContent = '🌟 叻叻呀！繼續努力！';
+          el.summarySubtitle.textContent = correctCount === total
+            ? '全部答啱晒，超級犀利呀！🏆'
+            : '表現非常出色！再重溫一下錯題就滿分啦！💪';
+        } else {
+          el.summaryHeading.textContent = '👏 完成全部默書啦！';
+          el.summarySubtitle.textContent = '一齊對答案吧！繼續努力！可以按「只重溫錯題」再練熟啲！';
+        }
+
+        el.btnRetryMissed.classList.toggle('hidden', missedTargets.length === 0);
+      } else {
+        // Paper Mode: reveal all answers + ✅ / ❌ self-check toggles
+        el.reviewListHint.textContent = '對照默書簿勾選 ✅ 或 ❌，系統會自動計分及整理錯題';
+
+        state.items.forEach((target, i) => {
+          const row = document.createElement('div');
+          row.className = 'rounded-2xl border-2 border-[#F5E4EC] bg-[#FFFDFE] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition';
+
+          row.innerHTML = `
+            <div class="flex items-baseline gap-2.5">
+              <span class="text-sm font-black text-[#9A8BA0] shrink-0">#${i + 1}</span>
+              <span class="text-xl sm:text-2xl font-black text-[#4A3E4D] tracking-wide">${escapeHTML(target)}</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <button type="button" class="mini-play-btn btn-macaron btn-blue px-3.5 py-2 text-xs sm:text-sm">
+                🔊 重聽
+              </button>
+              <button type="button" class="check-ok-btn btn-macaron btn-soft px-3.5 py-2 text-xs sm:text-sm">
+                ✅ 答對
+              </button>
+              <button type="button" class="check-wrong-btn btn-macaron btn-soft px-3.5 py-2 text-xs sm:text-sm">
+                ❌ 錯題
+              </button>
+            </div>
+          `;
+
+          const playBtn = row.querySelector('.mini-play-btn');
+          const okBtn = row.querySelector('.check-ok-btn');
+          const wrongBtn = row.querySelector('.check-wrong-btn');
+
+          const syncRowStyle = () => {
+            const status = state.paperChecks[i];
+            okBtn.classList.remove('btn-mint', 'btn-soft');
+            wrongBtn.classList.remove('btn-pink', 'btn-soft');
+            okBtn.classList.add(status === 'correct' ? 'btn-mint' : 'btn-soft');
+            wrongBtn.classList.add(status === 'wrong' ? 'btn-pink' : 'btn-soft');
+
+            row.classList.remove('border-[#F5E4EC]', 'bg-[#FFFDFE]', 'border-[#96DFC0]', 'bg-[#F3FDF7]', 'border-[#F7B4C6]', 'bg-[#FFF5F8]');
+            if (status === 'correct') {
+              row.classList.add('border-[#96DFC0]', 'bg-[#F3FDF7]');
+            } else if (status === 'wrong') {
+              row.classList.add('border-[#F7B4C6]', 'bg-[#FFF5F8]');
+            } else {
+              row.classList.add('border-[#F5E4EC]', 'bg-[#FFFDFE]');
+            }
+          };
+
+          playBtn.onclick = () => speakText(target);
+          okBtn.onclick = () => {
+            state.paperChecks[i] = state.paperChecks[i] === 'correct' ? null : 'correct';
+            syncRowStyle();
+            updatePaperSummaryScore();
+          };
+          wrongBtn.onclick = () => {
+            state.paperChecks[i] = state.paperChecks[i] === 'wrong' ? null : 'wrong';
+            syncRowStyle();
+            updatePaperSummaryScore();
+          };
+
+          el.reviewList.appendChild(row);
+        });
+
+        updatePaperSummaryScore();
+      }
+    }
+
+    /* =====================================================================
+       EVENT LISTENERS
+       ===================================================================== */
+    function initEvents() {
+      // Voices loading
+      if ('speechSynthesis' in window) {
+        loadVoices();
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+      }
+
+      // Page 1
+      el.wordsInput.addEventListener('input', updateItemCount);
+
+      el.btnLoadSample.addEventListener('click', () => {
+        el.wordsInput.value = SAMPLE_ITEMS.join('\n');
+        updateItemCount();
+        showToast('已載入小學生示範生字與句子 ✨', 'success');
+      });
+
+      el.btnClearInput.addEventListener('click', () => {
+        el.wordsInput.value = '';
+        updateItemCount();
+      });
+
+      el.btnSaveList.addEventListener('click', () => {
+        const items = parseInputItems();
+        if (!items.length) {
+          showToast('請先輸入生字或句子先可以儲存呀！', 'warn');
+          return;
+        }
+        const name = el.listNameInput.value.trim() || `默書清單 ${new Date().toLocaleDateString('zh-HK')}`;
+        const lists = getSavedLists();
+        const existingIdx = lists.findIndex(l => l.name === name);
+        const newEntry = { id: Date.now().toString(), name, items };
+        if (existingIdx >= 0) {
+          lists[existingIdx] = newEntry;
+        } else {
+          lists.unshift(newEntry);
+        }
+        saveListsToStorage(lists);
+        renderSavedLists();
+        showToast(`已儲存清單「${name}」💾`, 'success');
+      });
+
+      el.modeBtns.forEach(btn => {
+        btn.addEventListener('click', () => setPracticeMode(btn.dataset.mode));
+      });
+
+      el.orderBtns.forEach(btn => {
+        btn.addEventListener('click', () => setQuestionOrder(btn.dataset.order));
+      });
+
+      el.speedSlider.addEventListener('input', (e) => updateSpeedUI(e.target.value));
+      el.inlineSpeedSlider.addEventListener('input', (e) => updateSpeedUI(e.target.value));
+
+      el.voiceSelect.addEventListener('change', (e) => {
+        state.selectedVoiceURI = e.target.value;
+      });
+
+      el.btnTestVoice.addEventListener('click', () => {
+        speakText('Good morning, Mary! How are you today?');
+      });
+
+      el.punctEnabled.addEventListener('change', (e) => {
+        state.punctEnabled = e.target.checked;
+        el.inlinePunctToggle.checked = state.punctEnabled;
+      });
+
+      el.inlinePunctToggle.addEventListener('change', (e) => {
+        state.punctEnabled = e.target.checked;
+        el.punctEnabled.checked = state.punctEnabled;
+      });
+
+      el.periodStyle.addEventListener('change', (e) => {
+        state.periodStyle = e.target.value;
+      });
+
+      el.apostropheEnabled.addEventListener('change', (e) => {
+        state.apostropheEnabled = e.target.checked;
+      });
+
+      el.btnStartPractice.addEventListener('click', () => startPracticeSession());
+
+      // Page 2
+      el.btnBackSetup.addEventListener('click', () => showPage('setup'));
+
+      el.btnPlayMain.addEventListener('click', () => {
+        speakText(state.items[state.currentIndex]);
+      });
+
+      el.btnPlayUltraslow.addEventListener('click', () => {
+        speakText(state.items[state.currentIndex], { rate: 0.52 });
+      });
+
+      el.btnPlayWordByWord.addEventListener('click', () => {
+        speakText(state.items[state.currentIndex], { rate: Math.min(state.speed, 0.7), wordByWord: true });
+      });
+
+      el.btnStopAudio.addEventListener('click', cancelSpeech);
+
+      el.answerInput.addEventListener('input', (e) => {
+        state.answers[state.currentIndex] = e.target.value;
+        renderQuestionNav();
+      });
+
+      el.answerInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          handleNextOrFinish();
+        }
+      });
+
+      el.btnPrevQuestion.addEventListener('click', () => {
+        if (state.currentIndex > 0) {
+          state.currentIndex--;
+          renderCurrentQuestion();
+        }
+      });
+
+      el.btnNextQuestion.addEventListener('click', handleNextOrFinish);
+
+      // Page 3
+      el.btnRetryMissed.addEventListener('click', () => {
+        let missed = [];
+        if (state.mode === 'typing') {
+          missed = state.items.filter((target, idx) => !isTypingCorrect(state.answers[idx] || '', target));
+        } else {
+          missed = state.items.filter((_, idx) => state.paperChecks[idx] === 'wrong');
+        }
+        if (missed.length) startPracticeSession(missed);
+      });
+
+      el.btnRetryAll.addEventListener('click', () => {
+        startPracticeSession(state.items);
+      });
+
+      el.btnReturnEdit.addEventListener('click', () => {
+        showPage('setup');
+      });
+    }
+
+    // Boot application
+    window.addEventListener('DOMContentLoaded', () => {
+      initEvents();
+      renderSavedLists();
+      updateSpeedUI(0.7);
+      updateItemCount();
+    });
+  </script>
+</body>
+</html>
